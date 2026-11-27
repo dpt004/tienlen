@@ -27,9 +27,7 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
   turnTimeTotal = 30,
 }) => {
   const { cardScale } = useResponsiveLayout();
-  const cardCount = player.cardCount ?? player.hand.length;
-  const hasCards = cardCount > 0;
-  const isLowCards = hasCards && cardCount <= 3;
+  const hasCards = (player.cardCount ?? player.hand.length) > 0;
   const timerFraction = isCurrentTurn && turnTimeRemaining != null
     ? turnTimeRemaining / turnTimeTotal
     : 1;
@@ -40,7 +38,7 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
 
   return (
     <View style={styles.wrapper}>
-      {/* Avatar circle with timer ring + card count badge */}
+      {/* Avatar circle with timer ring */}
       <View style={styles.avatarArea}>
         {isCurrentTurn && (
           <View style={[
@@ -52,12 +50,7 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
         )}
         <View style={[styles.avatar, { minHeight: Math.round(54 * cardScale) }, isCurrentTurn && styles.avatarActive]}>
           {hasCards ? (
-            <View style={styles.cardCountWrap}>
-              <PlayingCard isFaceDown size="small" scale={cardScale} />
-              <View style={[styles.cardCountBadge, isLowCards && styles.cardCountBadgeLow]}>
-                <Text style={styles.cardCountText}>{cardCount}</Text>
-              </View>
-            </View>
+            <PlayingCard isFaceDown size="small" scale={cardScale} />
           ) : (
             <View style={styles.finishedPill}>
               <Text style={styles.finishedText}>HẾT</Text>
@@ -121,38 +114,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.8,
     shadowRadius: 10,
     elevation: 10,
-  },
-  cardCountWrap: {
-    position: 'relative',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  cardCountBadge: {
-    position: 'absolute',
-    bottom: -4,
-    right: -6,
-    minWidth: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: '#0f172a',
-    borderWidth: 1.5,
-    borderColor: '#fbbf24',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.6,
-    shadowRadius: 3,
-    elevation: 6,
-  },
-  cardCountBadgeLow: {
-    backgroundColor: '#991b1b',
-    borderColor: '#fca5a5',
-  },
-  cardCountText: {
-    color: '#ffffff',
-    fontSize: 10,
-    fontWeight: '900',
   },
   finishedPill: {
     backgroundColor: '#059669',

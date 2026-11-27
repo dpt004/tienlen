@@ -66,9 +66,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
         ]}
       >
         <View style={styles.cardBackInner}>
-          <View style={styles.cardBackPattern}>
-            <Text style={styles.cardBackEmblem}>♦</Text>
-          </View>
+          <View style={styles.cardBackPattern} />
         </View>
       </View>
     );
@@ -182,9 +180,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardFront: {
-    backgroundColor: '#fffdf9',
+    backgroundColor: '#fafaf9',
     borderWidth: 1.2,
-    borderColor: '#cbd5e1',
+    borderColor: '#d4d4d4',
     justifyContent: 'space-between',
     padding: 3,
   },
@@ -192,8 +190,8 @@ const styles = StyleSheet.create({
     borderColor: '#fbbf24',
     borderWidth: 2.5,
     shadowColor: '#fbbf24',
-    shadowOpacity: 0.85,
-    shadowRadius: 10,
+    shadowOpacity: 0.8,
+    shadowRadius: 8,
     elevation: 12,
   },
   cardDisabled: {
@@ -205,10 +203,10 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   cardBack: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#1e293b',
     borderWidth: 1.5,
-    borderColor: '#94a3b8',
-    padding: 2.5,
+    borderColor: '#475569',
+    padding: 3,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -217,26 +215,19 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 5,
     borderWidth: 1.5,
-    borderColor: '#f59e0b',
-    backgroundColor: '#7f1d1d',
+    borderColor: '#dc2626',
+    backgroundColor: '#991b1b',
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
   },
   cardBackPattern: {
-    width: '74%',
-    height: '74%',
-    borderRadius: 4,
+    width: '70%',
+    height: '70%',
+    borderRadius: 3,
     borderWidth: 1,
-    borderColor: 'rgba(253, 224, 71, 0.45)',
-    backgroundColor: 'rgba(153, 27, 27, 0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  cardBackEmblem: {
-    color: 'rgba(253, 224, 71, 0.7)',
-    fontSize: 14,
-    fontWeight: '900',
+    borderColor: '#fca5a5',
+    opacity: 0.3,
   },
   topLeft: {
     alignItems: 'center',
