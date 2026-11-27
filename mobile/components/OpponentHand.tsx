@@ -38,7 +38,7 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
 
   return (
     <View style={styles.wrapper}>
-      {/* Avatar circle with timer ring */}
+      {/* Gold-rimmed avatar + card back */}
       <View style={styles.avatarArea}>
         {isCurrentTurn && (
           <View style={[
@@ -60,18 +60,28 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
       </View>
 
       <View style={[styles.nameBar, isCurrentTurn && styles.nameBarActive]}>
-        <Text style={styles.nameText} numberOfLines={1}>
-          {player.username}
-        </Text>
-        <Text style={styles.coinText}>
-          {formatShortCoins(player.coins)}
-        </Text>
+        <View style={styles.avatarCircle}>
+          <Text style={styles.avatarInitial}>
+            {player.username.charAt(0).toUpperCase()}
+          </Text>
+        </View>
+        <View style={styles.nameInfo}>
+          <Text style={styles.nameText} numberOfLines={1}>
+            {player.username}
+          </Text>
+          <View style={styles.coinRow}>
+            <View style={styles.goldCoinDot} />
+            <Text style={styles.coinText}>
+              {formatShortCoins(player.coins)}
+            </Text>
+          </View>
+        </View>
       </View>
 
       {isCurrentTurn && turnTimeRemaining != null && (
         <View style={[styles.timerBadge, isUrgent && styles.timerBadgeUrgent]}>
           <Text style={[styles.timerText, isUrgent && styles.timerTextUrgent]}>
-            {turnTimeRemaining}s
+            ⏱ {turnTimeRemaining}s
           </Text>
         </View>
       )}
@@ -130,44 +140,81 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   nameBar: {
-    backgroundColor: 'rgba(15, 23, 42, 0.85)',
-    borderWidth: 1,
-    borderColor: '#334155',
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    minWidth: 74,
-    maxWidth: 120,
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(19, 10, 48, 0.88)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(251, 191, 36, 0.55)',
+    borderRadius: 16,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    minWidth: 88,
+    maxWidth: 132,
   },
   nameBarActive: {
-    borderColor: '#22d3ee',
-    backgroundColor: 'rgba(8, 51, 68, 0.9)',
+    borderColor: '#fbbf24',
+    backgroundColor: 'rgba(46, 26, 94, 0.95)',
+    shadowColor: '#fbbf24',
+    shadowOpacity: 0.55,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  avatarCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#312e81',
+    borderWidth: 1.5,
+    borderColor: '#fbbf24',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarInitial: {
+    color: '#fef08a',
+    fontWeight: '900',
+    fontSize: 10,
+  },
+  nameInfo: {
+    flex: 1,
   },
   nameText: {
-    color: '#e2e8f0',
+    color: '#f8fafc',
     fontWeight: '800',
     fontSize: 10,
   },
+  coinRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  goldCoinDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#fbbf24',
+    borderWidth: 1,
+    borderColor: '#fef08a',
+  },
   coinText: {
     color: '#fcd34d',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 10,
   },
   timerBadge: {
-    backgroundColor: 'rgba(8, 51, 68, 0.85)',
+    backgroundColor: 'rgba(19, 10, 48, 0.9)',
     borderWidth: 1,
-    borderColor: '#22d3ee',
-    borderRadius: 8,
+    borderColor: '#fbbf24',
+    borderRadius: 10,
     paddingHorizontal: 7,
     paddingVertical: 1,
   },
   timerBadgeUrgent: {
-    backgroundColor: 'rgba(127, 29, 29, 0.85)',
+    backgroundColor: 'rgba(127, 29, 29, 0.9)',
     borderColor: '#ef4444',
   },
   timerText: {
-    color: '#22d3ee',
+    color: '#fde047',
     fontWeight: '900',
     fontSize: 10,
   },

@@ -56,6 +56,7 @@ export default function GameScreen() {
 
   const isHost = currentRoom?.hostId === user?.id;
   const canContinue = (currentRoom?.players.length ?? 0) >= 2;
+  const didIWin = gameFinishedInfo?.winner === user?.id;
 
   if (!gameState || !user) {
     return (
@@ -66,16 +67,18 @@ export default function GameScreen() {
   }
 
   return (
-    <LinearGradient colors={['#0f4c35', '#0a3d2a', '#07301f']} style={styles.container}>
+    <LinearGradient colors={['#241354', '#1a0e40', '#10072b']} style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        {/* Minimal top-left bar matching reference */}
+        {/* Top-left exit + bet pill */}
         <View style={styles.topLeftOverlay}>
           <TouchableOpacity style={styles.homeCircleBtn} onPress={handleLeaveGame}>
             <Text style={styles.homeCircleText}>⌂</Text>
           </TouchableOpacity>
-          <Text style={styles.betLabel}>
-            VÁN: {(currentRoom?.betAmount ?? 50).toLocaleString()}
-          </Text>
+          <View style={styles.betPill}>
+            <Text style={styles.betLabel}>
+              VÁN: {(currentRoom?.betAmount ?? 50).toLocaleString()} xu
+            </Text>
+          </View>
         </View>
 
         <GameTable
@@ -99,7 +102,11 @@ export default function GameScreen() {
               showsVerticalScrollIndicator={false}
             >
               <View style={styles.modalCard}>
-                <Text style={styles.modalTitle}>VÁN BÀI KẾT THÚC</Text>
+                <View style={[styles.resultBanner, didIWin ? styles.resultBannerWin : styles.resultBannerLose]}>
+                  <Text style={styles.modalTitle}>
+                    {didIWin ? 'Bạn Thắng!' : 'Bạn Thua!'}
+                  </Text>
+                </View>
                 {gameFinishedInfo?.bonusNote ? (
                   <Text style={styles.bonusBanner}>{gameFinishedInfo.bonusNote}</Text>
                 ) : null}
@@ -176,7 +183,7 @@ const styles = StyleSheet.create({
   },
   loadingScreen: {
     flex: 1,
-    backgroundColor: '#134d37',
+    backgroundColor: '#1a0e40',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -198,26 +205,30 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+    backgroundColor: 'rgba(26, 15, 62, 0.92)',
     borderWidth: 1.5,
-    borderColor: '#475569',
+    borderColor: '#fbbf24',
     justifyContent: 'center',
     alignItems: 'center',
   },
   homeCircleText: {
-    color: '#e2e8f0',
+    color: '#fef08a',
     fontSize: 18,
     fontWeight: '900',
     marginTop: -2,
   },
+  betPill: {
+    backgroundColor: 'rgba(19, 10, 48, 0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(251, 191, 36, 0.5)',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
   betLabel: {
     color: '#fbbf24',
     fontWeight: '900',
-    fontSize: 13,
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 8,
+    fontSize: 12,
   },
   modalOverlay: {
     flex: 1,
@@ -233,18 +244,36 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#1a1f2e',
-    borderRadius: 18,
+    backgroundColor: '#1a0e40',
+    borderRadius: 20,
     padding: 18,
     borderWidth: 2,
-    borderColor: '#ffd700',
+    borderColor: '#fbbf24',
+  },
+  resultBanner: {
+    alignSelf: 'center',
+    paddingHorizontal: 26,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderBottomWidth: 3,
+    marginBottom: 10,
+  },
+  resultBannerWin: {
+    backgroundColor: '#22c55e',
+    borderColor: '#86efac',
+    borderBottomColor: '#15803d',
+  },
+  resultBannerLose: {
+    backgroundColor: '#dc2626',
+    borderColor: '#fca5a5',
+    borderBottomColor: '#991b1b',
   },
   modalTitle: {
-    color: '#ffd700',
+    color: '#ffffff',
     fontSize: 18,
     fontWeight: '900',
     textAlign: 'center',
-    marginBottom: 8,
   },
   bonusBanner: {
     color: '#86efac',

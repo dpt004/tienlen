@@ -66,7 +66,9 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
         ]}
       >
         <View style={styles.cardBackInner}>
-          <View style={styles.cardBackPattern} />
+          <View style={styles.cardBackPattern}>
+            <Text style={styles.cardBackEmblem}>♣</Text>
+          </View>
         </View>
       </View>
     );
@@ -180,9 +182,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardFront: {
-    backgroundColor: '#fafaf9',
+    backgroundColor: '#ffffff',
     borderWidth: 1.2,
-    borderColor: '#d4d4d4',
+    borderColor: '#cbd5e1',
     justifyContent: 'space-between',
     padding: 3,
   },
@@ -190,8 +192,8 @@ const styles = StyleSheet.create({
     borderColor: '#fbbf24',
     borderWidth: 2.5,
     shadowColor: '#fbbf24',
-    shadowOpacity: 0.8,
-    shadowRadius: 8,
+    shadowOpacity: 0.9,
+    shadowRadius: 10,
     elevation: 12,
   },
   cardDisabled: {
@@ -199,14 +201,14 @@ const styles = StyleSheet.create({
   },
   dimOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.42)',
+    backgroundColor: 'rgba(15, 10, 35, 0.45)',
     borderRadius: 6,
   },
   cardBack: {
-    backgroundColor: '#1e293b',
-    borderWidth: 1.5,
-    borderColor: '#475569',
-    padding: 3,
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    padding: 2.5,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -215,19 +217,26 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 5,
     borderWidth: 1.5,
-    borderColor: '#dc2626',
-    backgroundColor: '#991b1b',
+    borderColor: '#60a5fa',
+    backgroundColor: '#1d4ed8',
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
   },
   cardBackPattern: {
-    width: '70%',
-    height: '70%',
-    borderRadius: 3,
+    width: '76%',
+    height: '76%',
+    borderRadius: 4,
     borderWidth: 1,
-    borderColor: '#fca5a5',
-    opacity: 0.3,
+    borderColor: 'rgba(147, 197, 253, 0.45)',
+    backgroundColor: 'rgba(30, 64, 175, 0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardBackEmblem: {
+    color: 'rgba(147, 197, 253, 0.55)',
+    fontSize: 16,
+    fontWeight: '900',
   },
   topLeft: {
     alignItems: 'center',
