@@ -24,8 +24,8 @@ interface AuthState {
   canClaimDaily: boolean;
   canClaimBailout: boolean;
   bailoutUsedToday: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (username: string, email: string, password: string) => Promise<void>;
+  login: (username: string, password: string) => Promise<void>;
+  register: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   loadToken: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -85,10 +85,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  login: async (email, password) => {
+  login: async (username, password) => {
     set({ isLoading: true });
     try {
-      const data = await authAPI.login(email, password);
+      const data = await authAPI.login(username, password);
       await AsyncStorage.setItem(TOKEN_KEY, data.token);
       initSocket(data.token);
       const balanceInfo = await coinsAPI.getBalance().catch(() => ({
@@ -110,10 +110,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  register: async (username, email, password) => {
+  register: async (username, password) => {
     set({ isLoading: true });
     try {
-      const data = await authAPI.register(username, email, password);
+      const data = await authAPI.register(username, password);
       await AsyncStorage.setItem(TOKEN_KEY, data.token);
       initSocket(data.token);
       const balanceInfo = await coinsAPI.getBalance().catch(() => ({

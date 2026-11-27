@@ -19,7 +19,7 @@ import { useAuthStore } from '../../store/authStore';
 
 export default function LoginScreen() {
   const { login, isLoading } = useAuthStore();
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [showServerModal, setShowServerModal] = useState(false);
@@ -31,13 +31,13 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     setError('');
-    if (!email.trim() || !password) {
-      setError('Vui lòng nhập đầy đủ email và mật khẩu');
+    if (!username.trim() || !password) {
+      setError('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu');
       return;
     }
 
     try {
-      await login(email.trim(), password);
+      await login(username.trim(), password);
     } catch (err: any) {
       const msg =
         err?.response?.data?.error ||
@@ -81,15 +81,14 @@ export default function LoginScreen() {
         <View style={styles.card}>
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-          <Text style={styles.label}>Email</Text>
+          <Text style={styles.label}>Tên đăng nhập</Text>
           <TextInput
             style={styles.input}
-            placeholder="nhapemail@example.com"
+            placeholder="VD: CaoThuBai"
             placeholderTextColor="#64748b"
-            keyboardType="email-address"
             autoCapitalize="none"
-            value={email}
-            onChangeText={setEmail}
+            value={username}
+            onChangeText={setUsername}
           />
 
           <Text style={styles.label}>Mật khẩu</Text>

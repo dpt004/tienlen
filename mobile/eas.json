@@ -16,7 +16,7 @@
         "simulator": false
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://YOUR-RENDER-APP.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://tienlen-mien-nam.onrender.com"
       }
     },
     "production": {
@@ -24,7 +24,7 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://YOUR-RENDER-APP.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://tienlen-mien-nam.onrender.com"
       }
     }
   }

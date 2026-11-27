@@ -57,7 +57,9 @@ export default function ProfileScreen() {
             </Text>
           </View>
         <Text style={styles.username}>{user?.username}</Text>
-        <Text style={styles.email}>{user?.email}</Text>
+        {user?.email && !user.email.endsWith('@tienlen.local') ? (
+          <Text style={styles.email}>{user.email}</Text>
+        ) : null}
         <View style={styles.coinPill}>
           <Text style={styles.coinText}>{(user?.coins ?? 0).toLocaleString()} xu</Text>
         </View>

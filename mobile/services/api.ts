@@ -69,10 +69,10 @@ api.interceptors.request.use(async (config) => {
 });
 
 export const authAPI = {
-  login: (email: string, password: string) =>
-    api.post('/api/auth/login', { email, password }).then((r) => r.data),
-  register: (username: string, email: string, password: string) =>
-    api.post('/api/auth/register', { username, email, password }).then((r) => r.data),
+  login: (username: string, password: string) =>
+    api.post('/api/auth/login', { username, password }).then((r) => r.data),
+  register: (username: string, password: string) =>
+    api.post('/api/auth/register', { username, password }).then((r) => r.data),
   getMe: () => api.get('/api/auth/me').then((r) => r.data),
 };
 

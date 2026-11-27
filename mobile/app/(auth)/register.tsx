@@ -17,15 +17,14 @@ import { useAuthStore } from '../../store/authStore';
 export default function RegisterScreen() {
   const { register, isLoading } = useAuthStore();
   const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
 
   const handleRegister = async () => {
     setError('');
-    if (!username.trim() || !email.trim() || !password) {
-      setError('Vui lòng điền đầy đủ thông tin');
+    if (!username.trim() || !password) {
+      setError('Vui lòng điền đầy đủ tên đăng nhập và mật khẩu');
       return;
     }
     if (password !== confirm) {
@@ -34,7 +33,7 @@ export default function RegisterScreen() {
     }
 
     try {
-      await register(username.trim(), email.trim(), password);
+      await register(username.trim(), password);
     } catch (err: any) {
       const msg =
         err?.response?.data?.error ||
@@ -55,24 +54,14 @@ export default function RegisterScreen() {
         <View style={styles.card}>
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-          <Text style={styles.label}>Tên hiển thị</Text>
+          <Text style={styles.label}>Tên đăng nhập</Text>
           <TextInput
             style={styles.input}
-            placeholder="VD: CaoThuBai"
+            placeholder="VD: CaoThuBai (3–20 ký tự)"
             placeholderTextColor="#64748b"
+            autoCapitalize="none"
             value={username}
             onChangeText={setUsername}
-          />
-
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="nhapemail@example.com"
-            placeholderTextColor="#64748b"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            value={email}
-            onChangeText={setEmail}
           />
 
           <Text style={styles.label}>Mật khẩu</Text>
