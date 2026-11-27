@@ -22,6 +22,7 @@ export default function GameScreen() {
   const {
     currentRoom,
     gameState,
+    sortMode,
     selectedCardIndices,
     gameFinishedInfo,
     turnTimeRemaining,
@@ -81,6 +82,7 @@ export default function GameScreen() {
           gameState={gameState}
           myPlayerId={user.id}
           selectedIndices={selectedCardIndices}
+          sortMode={sortMode}
           turnTimeRemaining={turnTimeRemaining}
           turnTimeTotal={turnTimeTotal}
           onToggleSelect={toggleCardSelection}
@@ -97,7 +99,7 @@ export default function GameScreen() {
               showsVerticalScrollIndicator={false}
             >
               <View style={styles.modalCard}>
-                <Text style={styles.modalTitle}>VÁN BÀI KẾT THÚC</Text>
+                <Text style={styles.modalTitle}>🏆 VÁN BÀI KẾT THÚC</Text>
                 {gameFinishedInfo?.bonusNote ? (
                   <Text style={styles.bonusBanner}>{gameFinishedInfo.bonusNote}</Text>
                 ) : null}
@@ -111,7 +113,9 @@ export default function GameScreen() {
                         r.place === 1 && styles.winnerRow,
                       ]}
                     >
-                      <Text style={styles.placeText}>#{r.place}</Text>
+                      <Text style={styles.placeText}>
+                        {r.place === 1 ? '🥇' : `#${r.place}`}
+                      </Text>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.resultName}>
                           {r.username} {r.playerId === user.id ? '(Bạn)' : ''}

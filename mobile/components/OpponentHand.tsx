@@ -27,7 +27,9 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
   turnTimeTotal = 30,
 }) => {
   const { cardScale } = useResponsiveLayout();
-  const hasCards = (player.cardCount ?? player.hand.length) > 0;
+  const cardCount = player.cardCount ?? player.hand.length;
+  const hasCards = cardCount > 0;
+  const isLowCards = hasCards && cardCount <= 3;
   const timerFraction = isCurrentTurn && turnTimeRemaining != null
     ? turnTimeRemaining / turnTimeTotal
     : 1;
@@ -38,7 +40,7 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
 
   return (
     <View style={styles.wrapper}>
-      {/* Avatar circle with timer ring */}
+      {/* Avatar circle with timer ring + card count badge */}
       <View style={styles.avatarArea}>
         {isCurrentTurn && (
           <View style={[
@@ -50,7 +52,12 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
         )}
         <View style={[styles.avatar, { minHeight: Math.round(54 * cardScale) }, isCurrentTurn && styles.avatarActive]}>
           {hasCards ? (
-            <PlayingCard isFaceDown size="small" scale={cardScale} />
+            <View style={styles.cardCountWrap}>
+              <PlayingCard isFaceDown size="small" scale={cardScale} />
+              <View style={[styles.cardCountBadge, isLowCards && styles.cardCountBadgeLow]}>
+                <Text style={styles.cardCountText}>{cardCount}</Text>
+              </View>
+            </View>
           ) : (
             <View style={styles.finishedPill}>
               <Text style={styles.finishedText}>HẾT</Text>
@@ -69,7 +76,7 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
       </View>
 
       {isCurrentTurn && turnTimeRemaining != null && (
-        <View style={styles.timerBadge}>
+        <View style={[styles.timerBadge, isUrgent && styles.timerBadgeUrgent]}>
           <Text style={[styles.timerText, isUrgent && styles.timerTextUrgent]}>
             {turnTimeRemaining}s
           </Text>
@@ -115,6 +122,38 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 10,
   },
+  cardCountWrap: {
+    position: 'relative',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardCountBadge: {
+    position: 'absolute',
+    bottom: -4,
+    right: -6,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#0f172a',
+    borderWidth: 1.5,
+    borderColor: '#fbbf24',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.6,
+    shadowRadius: 3,
+    elevation: 6,
+  },
+  cardCountBadgeLow: {
+    backgroundColor: '#991b1b',
+    borderColor: '#fca5a5',
+  },
+  cardCountText: {
+    color: '#ffffff',
+    fontSize: 10,
+    fontWeight: '900',
+  },
   finishedPill: {
     backgroundColor: '#059669',
     borderRadius: 8,
@@ -155,10 +194,16 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   timerBadge: {
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    borderRadius: 6,
-    paddingHorizontal: 6,
+    backgroundColor: 'rgba(8, 51, 68, 0.85)',
+    borderWidth: 1,
+    borderColor: '#22d3ee',
+    borderRadius: 8,
+    paddingHorizontal: 7,
     paddingVertical: 1,
+  },
+  timerBadgeUrgent: {
+    backgroundColor: 'rgba(127, 29, 29, 0.85)',
+    borderColor: '#ef4444',
   },
   timerText: {
     color: '#22d3ee',

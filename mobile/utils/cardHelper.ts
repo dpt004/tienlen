@@ -1,4 +1,4 @@
-import { Card, CardCombo, Rank, Suit } from '../../shared/types';
+import { Card, CardCombo, RANK_NAMES, Rank, SUIT_SYMBOLS, Suit } from '../../shared/types';
 
 export function cardValue(card: Card): number {
   return card.rank * 4 + card.suit;
@@ -367,4 +367,98 @@ export function findMoveWithCard(
     if (sameLen) return sameLen;
   }
   return matching[0];
+}
+
+export function getComboLabel(combo: CardCombo): string {
+  switch (combo.type) {
+    case 'single':
+      return combo.highCard.rank === Rank.Two
+        ? `Heo ${SUIT_SYMBOLS[combo.highCard.suit]}`
+        : `${RANK_NAMES[combo.highCard.rank]}${SUIT_SYMBOLS[combo.highCard.suit]}`;
+    case 'pair':
+      return `Đôi ${RANK_NAMES[combo.highCard.rank]}`;
+    case 'triple':
+      return `Sám ${RANK_NAMES[combo.highCard.rank]}`;
+    case 'four_of_a_kind':
+      return `Tứ quý ${RANK_NAMES[combo.highCard.rank]}`;
+    case 'straight':
+      return `Sảnh ${combo.cards.length} lá`;
+    case 'three_pair_straight':
+      return '3 đôi thông';
+    case 'four_pair_straight':
+      return '4 đôi thông';
+  }
+}
+
+export interface PlayEvaluation {
+  isValid: boolean;
+  isFourPairCut: boolean;
+  combo: CardCombo | null;
+  label: string | null;
+}
+
+/**
+ * Validates whether the currently selected cards form a legal play
+ * according to Tiến Lên Miền Nam rules, matching server validation.
+ */
+export function evaluateSelectedPlay(
+  hand: Card[],
+  selectedIndices: number[],
+  lastCombo: CardCombo | null,
+  lastPlayerId: string | null,
+  myPlayerId: string | undefined,
+  isFirstTurn: boolean,
+  isMyTurn: boolean
+): PlayEvaluation {
+  const invalid: PlayEvaluation = {
+    isValid: false,
+    isFourPairCut: false,
+    combo: null,
+    label: null,
+  };
+
+  if (!myPlayerId || hand.length === 0 || selectedIndices.length === 0) {
+    return invalid;
+  }
+
+  const uniqueIndices = [...new Set(selectedIndices)];
+  if (uniqueIndices.some((idx) => idx < 0 || idx >= hand.length)) {
+    return invalid;
+  }
+
+  const selectedCards = uniqueIndices.map((idx) => hand[idx]);
+  const combo = identifyComboLocal(selectedCards);
+  if (!combo) {
+    return invalid;
+  }
+
+  const isFourPairCut =
+    !isMyTurn &&
+    combo.type === 'four_pair_straight' &&
+    lastCombo !== null &&
+    lastPlayerId !== myPlayerId &&
+    canBeatLocal(combo, lastCombo);
+
+  if (!isMyTurn && !isFourPairCut) {
+    return invalid;
+  }
+
+  if (isFirstTurn) {
+    const has3SInHand = hand.some((c) => c.rank === Rank.Three && c.suit === Suit.Spades);
+    const comboHas3S = combo.cards.some((c) => c.rank === Rank.Three && c.suit === Suit.Spades);
+    if (has3SInHand && !comboHas3S) {
+      return invalid;
+    }
+  }
+
+  if (lastCombo !== null && !canBeatLocal(combo, lastCombo)) {
+    return invalid;
+  }
+
+  return {
+    isValid: true,
+    isFourPairCut,
+    combo,
+    label: getComboLabel(combo),
+  };
 }

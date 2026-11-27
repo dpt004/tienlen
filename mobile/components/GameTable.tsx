@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { GameState, Player, Rank } from '../../shared/types';
+import { evaluateSelectedPlay, getComboLabel } from '../utils/cardHelper';
 import { useResponsiveLayout } from '../utils/responsive';
 import { formatShortCoins, OpponentHand } from './OpponentHand';
 import { PlayerHand } from './PlayerHand';
@@ -17,6 +18,7 @@ interface GameTableProps {
   gameState: GameState;
   myPlayerId: string;
   selectedIndices: number[];
+  sortMode?: 'rank' | 'smart';
   turnTimeRemaining: number;
   turnTimeTotal: number;
   onToggleSelect: (index: number) => void;
@@ -31,6 +33,7 @@ export const GameTable: React.FC<GameTableProps> = ({
   gameState,
   myPlayerId,
   selectedIndices,
+  sortMode = 'rank',
   turnTimeRemaining,
   turnTimeTotal,
   onToggleSelect,
@@ -48,12 +51,20 @@ export const GameTable: React.FC<GameTableProps> = ({
     gameState.lastCombo !== null &&
     gameState.lastPlayerId !== myPlayerId;
   const me = myIndex !== -1 ? players[myIndex] : null;
-  const canOutOfTurnFourPairCut =
-    !isMyTurn &&
-    gameState.lastCombo !== null &&
-    gameState.lastPlayerId !== myPlayerId &&
-    selectedIndices.length === 8;
-  const canPlay = (isMyTurn && selectedIndices.length > 0) || canOutOfTurnFourPairCut;
+  const playEval = evaluateSelectedPlay(
+    me?.hand ?? [],
+    selectedIndices,
+    gameState.lastCombo,
+    gameState.lastPlayerId,
+    myPlayerId,
+    gameState.isFirstTurn,
+    isMyTurn
+  );
+  const canOutOfTurnFourPairCut = playEval.isFourPairCut;
+  const canPlay = playEval.isValid;
+  const lastPlayer = gameState.lastPlayerId
+    ? players.find((p) => p.id === gameState.lastPlayerId)
+    : null;
 
   const isUrgent = turnTimeRemaining <= 10;
   const timerPercent = Math.max(
@@ -161,37 +172,46 @@ export const GameTable: React.FC<GameTableProps> = ({
         </View>
 
         <View style={styles.centerZone}>
+          <Text style={styles.feltWatermark}>♠ ♥ ♣ ♦</Text>
           <View style={styles.pileArea}>
             {gameState.lastCombo ? (
-              <Animated.View
-                style={[
-                  styles.currentComboLayer,
-                  {
-                    opacity: throwAnim,
-                    transform: [
-                      { translateY: centerTranslateY },
-                      { translateX: shakeAnim },
-                      { scale: centerScale },
-                    ],
-                  },
-                ]}
-              >
-                {gameState.lastCombo.cards.map((card, i) => (
-                  <View
-                    key={`cur-${card.rank}-${card.suit}-${i}`}
-                    style={i > 0 ? { marginLeft: -Math.round(18 * cardScale) } : undefined}
-                  >
-                    <PlayingCard card={card} size="medium" scale={cardScale} />
-                  </View>
-                ))}
-              </Animated.View>
+              <>
+                <View style={[styles.comboInfoPill, isPowerPlay && styles.comboInfoPillPower]}>
+                  <Text style={styles.comboInfoText} numberOfLines={1}>
+                    {lastPlayer ? `${lastPlayer.username} • ` : ''}
+                    {getComboLabel(gameState.lastCombo)}
+                  </Text>
+                </View>
+                <Animated.View
+                  style={[
+                    styles.currentComboLayer,
+                    {
+                      opacity: throwAnim,
+                      transform: [
+                        { translateY: centerTranslateY },
+                        { translateX: shakeAnim },
+                        { scale: centerScale },
+                      ],
+                    },
+                  ]}
+                >
+                  {gameState.lastCombo.cards.map((card, i) => (
+                    <View
+                      key={`cur-${card.rank}-${card.suit}-${i}`}
+                      style={i > 0 ? { marginLeft: -Math.round(18 * cardScale) } : undefined}
+                    >
+                      <PlayingCard card={card} size="medium" scale={cardScale} />
+                    </View>
+                  ))}
+                </Animated.View>
+              </>
             ) : (
-              <View style={styles.turnHintPill}>
-                <Text style={styles.turnHintText}>
+              <View style={[styles.turnHintPill, isMyTurn && styles.turnHintPillActive]}>
+                <Text style={[styles.turnHintText, isMyTurn && styles.turnHintTextActive]}>
                   {gameState.isFirstTurn
                     ? 'Ai giữ 3♠ đánh trước'
                     : isMyTurn
-                    ? 'Lượt của bạn'
+                    ? 'Lượt của bạn — Tự do ra bài'
                     : `Lượt của ${currentTurnPlayer?.username || '...'}`}
                 </Text>
               </View>
@@ -242,7 +262,7 @@ export const GameTable: React.FC<GameTableProps> = ({
         <TouchableOpacity
           style={[
             styles.actionBtn,
-            { minWidth: Math.round(112 * scale), paddingVertical: isCompactHeight ? 6 : 8 },
+            { minWidth: Math.round(118 * scale), paddingVertical: isCompactHeight ? 6 : 8 },
             canOutOfTurnFourPairCut
               ? styles.cutBtn
               : canPlay
@@ -253,12 +273,14 @@ export const GameTable: React.FC<GameTableProps> = ({
           onPress={onPlayCards}
         >
           <Text style={[styles.actionBtnText, { fontSize: Math.round(14 * Math.min(scale, 1.1)) }]}>
-            {canOutOfTurnFourPairCut ? 'Chặt 4 đôi thông' : 'Đánh'}
+            {canOutOfTurnFourPairCut ? '⚡ Chặt 4 đôi thông' : 'Đánh'}
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.sortCircleBtn} onPress={onSortHand}>
-          <Text style={styles.sortCircleText}>↻</Text>
+        <TouchableOpacity style={styles.sortPillBtn} onPress={onSortHand}>
+          <Text style={styles.sortPillText}>
+            {sortMode === 'smart' ? '⇅ Bộ' : '⇅ Số'}
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -274,6 +296,10 @@ export const GameTable: React.FC<GameTableProps> = ({
         )}
 
         <View style={[styles.myCoinBar, isMyTurn && styles.myCoinBarActive]}>
+          <Text style={styles.myNameText} numberOfLines={1}>
+            {me?.username || 'Bạn'}
+          </Text>
+          <View style={styles.coinDot} />
           <Text style={styles.myCoinText}>
             {formatShortCoins(me?.coins ?? 0)}
           </Text>
@@ -299,10 +325,14 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'space-between',
     margin: 6,
-    borderRadius: 24,
-    borderWidth: 1.5,
-    borderColor: 'rgba(251, 191, 36, 0.22)',
-    backgroundColor: 'rgba(6, 46, 32, 0.35)',
+    borderRadius: 28,
+    borderWidth: 2,
+    borderColor: 'rgba(251, 191, 36, 0.35)',
+    backgroundColor: 'rgba(4, 38, 26, 0.48)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.5,
+    shadowRadius: 12,
     overflow: 'hidden',
   },
   topRow: {
@@ -327,11 +357,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 90,
+    position: 'relative',
+  },
+  feltWatermark: {
+    position: 'absolute',
+    fontSize: 30,
+    letterSpacing: 10,
+    color: 'rgba(255, 255, 255, 0.04)',
+    fontWeight: '900',
   },
   pileArea: {
     minHeight: 74,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
+  },
+  comboInfoPill: {
+    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.35)',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    maxWidth: 220,
+  },
+  comboInfoPillPower: {
+    backgroundColor: 'rgba(124, 45, 18, 0.85)',
+    borderColor: '#fbbf24',
+  },
+  comboInfoText: {
+    color: '#f8fafc',
+    fontSize: 11,
+    fontWeight: '800',
   },
   currentComboLayer: {
     flexDirection: 'row',
@@ -341,17 +398,25 @@ const styles = StyleSheet.create({
     marginLeft: -18,
   },
   turnHintPill: {
-    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    backgroundColor: 'rgba(15, 23, 42, 0.62)',
     borderWidth: 1,
     borderColor: 'rgba(148, 163, 184, 0.25)',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+  },
+  turnHintPillActive: {
+    backgroundColor: 'rgba(6, 78, 59, 0.85)',
+    borderColor: '#34d399',
   },
   turnHintText: {
-    color: 'rgba(226, 232, 240, 0.85)',
+    color: 'rgba(226, 232, 240, 0.88)',
     fontSize: 13,
     fontWeight: '700',
+  },
+  turnHintTextActive: {
+    color: '#a7f3d0',
+    fontWeight: '800',
   },
   actionRowWrap: {
     flexDirection: 'row',
@@ -391,49 +456,54 @@ const styles = StyleSheet.create({
     minWidth: 118,
     paddingVertical: 8,
     paddingHorizontal: 20,
-    borderRadius: 8,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 5,
-    elevation: 5,
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
+    elevation: 6,
   },
   passBtn: {
-    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+    backgroundColor: 'rgba(15, 23, 42, 0.82)',
     borderWidth: 1.5,
-    borderColor: '#475569',
+    borderColor: '#64748b',
   },
   playBtnActive: {
     backgroundColor: '#059669',
     borderWidth: 1.5,
-    borderColor: '#34d399',
+    borderColor: '#6ee7b7',
+    shadowColor: '#10b981',
+    shadowOpacity: 0.5,
   },
   cutBtn: {
     backgroundColor: '#ea580c',
     borderWidth: 1.5,
-    borderColor: '#fdba74',
+    borderColor: '#fde047',
+    shadowColor: '#f97316',
+    shadowOpacity: 0.6,
   },
   btnMuted: {
-    backgroundColor: 'rgba(55, 65, 81, 0.7)',
+    backgroundColor: 'rgba(30, 41, 59, 0.65)',
     borderWidth: 1,
-    borderColor: '#4b5563',
-    opacity: 0.55,
+    borderColor: '#334155',
+    opacity: 0.45,
   },
   actionBtnText: {
     color: '#ffffff',
-    fontWeight: '800',
+    fontWeight: '900',
     fontSize: 14,
+    letterSpacing: 0.3,
   },
-  sortCircleBtn: {
+  sortPillBtn: {
     position: 'absolute',
-    right: 18,
-    width: 34,
+    right: 16,
     height: 34,
+    paddingHorizontal: 12,
     borderRadius: 17,
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
+    backgroundColor: 'rgba(15, 23, 42, 0.82)',
     borderWidth: 1.5,
-    borderColor: '#475569',
+    borderColor: '#64748b',
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',
@@ -441,11 +511,10 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 6,
   },
-  sortCircleText: {
+  sortPillText: {
     color: '#e2e8f0',
-    fontSize: 18,
-    fontWeight: '900',
-    marginTop: -2,
+    fontSize: 12,
+    fontWeight: '800',
   },
   handContainer: {
     position: 'relative',
@@ -455,17 +524,35 @@ const styles = StyleSheet.create({
   myCoinBar: {
     position: 'absolute',
     bottom: 6,
-    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(15, 23, 42, 0.9)',
     borderWidth: 1.5,
     borderColor: '#475569',
-    borderRadius: 8,
-    paddingHorizontal: 22,
-    paddingVertical: 2,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 3,
     zIndex: 10,
   },
   myCoinBarActive: {
     borderColor: '#22d3ee',
-    backgroundColor: 'rgba(8, 51, 68, 0.9)',
+    backgroundColor: 'rgba(8, 51, 68, 0.95)',
+    shadowColor: '#22d3ee',
+    shadowOpacity: 0.5,
+    shadowRadius: 6,
+  },
+  myNameText: {
+    color: '#e2e8f0',
+    fontWeight: '800',
+    fontSize: 12,
+    maxWidth: 100,
+  },
+  coinDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#64748b',
   },
   myCoinText: {
     color: '#fcd34d',

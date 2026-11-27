@@ -10,6 +10,7 @@ import {
 } from '../../shared/types';
 import { getSocket } from '../services/socket';
 import {
+  evaluateSelectedPlay,
   findAllValidMoves,
   findMoveWithCard,
   sortByRank,
@@ -251,6 +252,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const me = gameState.players.find((p) => p.id === myId);
     if (!me) return;
 
+    const isMyTurn = gameState.players[gameState.currentPlayerIndex]?.id === myId;
+    const evaluation = evaluateSelectedPlay(
+      me.hand,
+      selectedCardIndices,
+      gameState.lastCombo,
+      gameState.lastPlayerId,
+      myId,
+      gameState.isFirstTurn,
+      isMyTurn
+    );
+    if (!evaluation.isValid) return;
+
     const mappedIndices = selectedCardIndices
       .map((dispIdx) => {
         const card = me.hand[dispIdx];
@@ -379,6 +392,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     socket.on(ServerEvent.Error, (err: { message?: string }) => {
       if (err?.message) {
+        const silentPlayErrors = [
+          'Bộ bài đánh không hợp lệ',
+          'Bài đánh không lớn hơn bài trên bàn',
+          'Lượt đầu tiên phải đánh có lá 3♠',
+          'Chưa đến lượt của bạn',
+          'Bạn đã bỏ lượt ở vòng này',
+          'Vui lòng chọn lá bài để đánh',
+        ];
+        if (silentPlayErrors.includes(err.message)) return;
         set({ lastError: err.message });
       }
     });
