@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Tiến Lên Miền Nam",
+    "slug": "tienlen",
+    "scheme": "tienlen",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0a0e17",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tienlen.miennam"
+    },
+    "android": {
+      "package": "com.tienlen.miennam",
+      "adaptiveIcon": {
+        "backgroundColor": "#0d4b2d"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "backgroundColor": "#0a0e17",
+      "themeColor": "#0d4b2d"
+    },
+    "plugins": ["expo-router"]
+  }
+}

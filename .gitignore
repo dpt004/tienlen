@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.expo/
+.env
+*.db
+*.db-shm
+*.db-wal
+server/data/
+*.sqlite
+*.log
+.DS_Store
