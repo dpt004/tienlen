@@ -13,7 +13,7 @@ COPY server ./server
 COPY mobile ./mobile
 
 RUN npm --prefix server run build
-RUN npx --prefix mobile expo export --platform web
+RUN cd mobile && npx expo export --platform web
 
 EXPOSE 3000
 
