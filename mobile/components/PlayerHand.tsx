@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Card } from '../../shared/types';
+import { useResponsiveLayout } from '../utils/responsive';
 import { PlayingCard } from './PlayingCard';
 
 interface PlayerHandProps {
@@ -17,6 +18,7 @@ export const PlayerHand: React.FC<PlayerHandProps> = ({
   selectedIndices,
   onToggleSelect,
 }) => {
+  const { width, cardScale } = useResponsiveLayout();
   const dealAnim = useRef(new Animated.Value(0)).current;
   const prevLenRef = useRef(0);
 
@@ -40,11 +42,23 @@ export const PlayerHand: React.FC<PlayerHandProps> = ({
     outputRange: [30, 0],
   });
 
+  // Dynamically compute card overlap so all 13 cards fit across different phone widths
+  const cardWidth = Math.round(56 * cardScale);
+  const availableWidth = Math.max(width - 48, 260);
+  const overlap =
+    cards.length > 1
+      ? Math.max(
+          -Math.round(cardWidth * 0.56),
+          Math.min(-Math.round(14 * cardScale), Math.floor((availableWidth - cardWidth * cards.length) / (cards.length - 1)))
+        )
+      : 0;
+
   return (
     <Animated.View
       style={[
         styles.wrapper,
         {
+          height: Math.round(108 * cardScale),
           opacity: dealAnim,
           transform: [{ translateY: handTranslateY }],
         },
@@ -58,11 +72,12 @@ export const PlayerHand: React.FC<PlayerHandProps> = ({
         {cards.map((card, index) => (
           <View
             key={`${card.rank}-${card.suit}`}
-            style={[styles.cardSlot, index > 0 && styles.overlap]}
+            style={[styles.cardSlot, index > 0 && { marginLeft: overlap }]}
           >
             <PlayingCard
               card={card}
               size="large"
+              scale={cardScale}
               isSelected={selectedIndices.includes(index)}
               isDisabled={false}
               onPress={() => onToggleSelect(index)}

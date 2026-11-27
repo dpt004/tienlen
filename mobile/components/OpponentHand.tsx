@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Player } from '../../shared/types';
+import { useResponsiveLayout } from '../utils/responsive';
 import { PlayingCard } from './PlayingCard';
 
 interface OpponentHandProps {
@@ -25,11 +26,15 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
   turnTimeRemaining,
   turnTimeTotal = 30,
 }) => {
+  const { cardScale } = useResponsiveLayout();
   const hasCards = (player.cardCount ?? player.hand.length) > 0;
   const timerFraction = isCurrentTurn && turnTimeRemaining != null
     ? turnTimeRemaining / turnTimeTotal
     : 1;
   const isUrgent = isCurrentTurn && turnTimeRemaining != null && turnTimeRemaining <= 10;
+
+  const ringW = Math.round(48 * cardScale);
+  const ringH = Math.round(64 * cardScale);
 
   return (
     <View style={styles.wrapper}>
@@ -38,13 +43,14 @@ export const OpponentHand: React.FC<OpponentHandProps> = ({
         {isCurrentTurn && (
           <View style={[
             styles.timerRing,
+            { width: ringW, height: ringH },
             isUrgent && styles.timerRingUrgent,
             { opacity: timerFraction > 0 ? 1 : 0.3 },
           ]} />
         )}
-        <View style={[styles.avatar, isCurrentTurn && styles.avatarActive]}>
+        <View style={[styles.avatar, { minHeight: Math.round(54 * cardScale) }, isCurrentTurn && styles.avatarActive]}>
           {hasCards ? (
-            <PlayingCard isFaceDown size="small" />
+            <PlayingCard isFaceDown size="small" scale={cardScale} />
           ) : (
             <View style={styles.finishedPill}>
               <Text style={styles.finishedText}>HẾT</Text>

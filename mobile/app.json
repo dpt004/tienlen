@@ -23,6 +23,16 @@
       "backgroundColor": "#0a0e17",
       "themeColor": "#0d4b2d"
     },
-    "plugins": ["expo-router"]
+    "plugins": [
+      "expo-router"
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "080971ea-2eea-4119-9be9-4853abb76784"
+      }
+    }
   }
 }

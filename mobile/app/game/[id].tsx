@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import {
   Modal,
   SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -29,6 +30,7 @@ export default function GameScreen() {
     toggleSortHand,
     playCards,
     pass,
+    startGame,
     leaveRoom,
     clearFinishedInfo,
   } = useGameStore();
@@ -50,6 +52,9 @@ export default function GameScreen() {
     clearFinishedInfo();
     router.replace(`/room/${id}`);
   };
+
+  const isHost = currentRoom?.hostId === user?.id;
+  const canContinue = (currentRoom?.players.length ?? 0) >= 2;
 
   if (!gameState || !user) {
     return (
@@ -87,49 +92,71 @@ export default function GameScreen() {
         {/* Game Over Modal */}
         <Modal visible={Boolean(gameFinishedInfo)} transparent animationType="fade">
           <View style={styles.modalOverlay}>
-            <View style={styles.modalCard}>
-              <Text style={styles.modalTitle}>VÁN BÀI KẾT THÚC</Text>
-              {gameFinishedInfo?.bonusNote ? (
-                <Text style={styles.bonusBanner}>{gameFinishedInfo.bonusNote}</Text>
-              ) : null}
+            <ScrollView
+              contentContainerStyle={styles.modalScrollWrap}
+              showsVerticalScrollIndicator={false}
+            >
+              <View style={styles.modalCard}>
+                <Text style={styles.modalTitle}>VÁN BÀI KẾT THÚC</Text>
+                {gameFinishedInfo?.bonusNote ? (
+                  <Text style={styles.bonusBanner}>{gameFinishedInfo.bonusNote}</Text>
+                ) : null}
 
-              <View style={styles.resultsList}>
-                {gameFinishedInfo?.results.map((r) => (
-                  <View
-                    key={r.playerId}
-                    style={[
-                      styles.resultRow,
-                      r.place === 1 && styles.winnerRow,
-                    ]}
-                  >
-                    <Text style={styles.placeText}>#{r.place}</Text>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.resultName}>
-                        {r.username} {r.playerId === user.id ? '(Bạn)' : ''}
-                      </Text>
-                      <Text style={styles.cardsLeftText}>
-                        {r.cardsLeft === 0 ? 'Về nhất!' : `Còn ${r.cardsLeft} lá`}
-                      </Text>
-                    </View>
-                    <Text
+                <View style={styles.resultsList}>
+                  {gameFinishedInfo?.results.map((r) => (
+                    <View
+                      key={r.playerId}
                       style={[
-                        styles.coinsDelta,
-                        r.coinsChange >= 0 ? styles.coinsWin : styles.coinsLose,
+                        styles.resultRow,
+                        r.place === 1 && styles.winnerRow,
                       ]}
                     >
-                      {r.coinsChange >= 0
-                        ? `+${r.coinsChange.toLocaleString()}`
-                        : r.coinsChange.toLocaleString()}{' '}
-                      xu
-                    </Text>
-                  </View>
-                ))}
-              </View>
+                      <Text style={styles.placeText}>#{r.place}</Text>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.resultName}>
+                          {r.username} {r.playerId === user.id ? '(Bạn)' : ''}
+                        </Text>
+                        <Text style={styles.cardsLeftText}>
+                          {r.cardsLeft === 0 ? 'Về nhất!' : `Còn ${r.cardsLeft} lá`}
+                        </Text>
+                      </View>
+                      <Text
+                        style={[
+                          styles.coinsDelta,
+                          r.coinsChange >= 0 ? styles.coinsWin : styles.coinsLose,
+                        ]}
+                      >
+                        {r.coinsChange >= 0
+                          ? `+${r.coinsChange.toLocaleString()}`
+                          : r.coinsChange.toLocaleString()}{' '}
+                        xu
+                      </Text>
+                    </View>
+                  ))}
+                </View>
 
-              <TouchableOpacity style={styles.returnBtn} onPress={handleBackToRoom}>
-                <Text style={styles.returnBtnText}>Quay Lại Phòng Chờ</Text>
-              </TouchableOpacity>
-            </View>
+                <View style={styles.modalBtnRow}>
+                  <TouchableOpacity style={styles.secondaryBtn} onPress={handleBackToRoom}>
+                    <Text style={styles.secondaryBtnText}>Phòng Chờ</Text>
+                  </TouchableOpacity>
+                  {isHost ? (
+                    <TouchableOpacity
+                      style={[styles.returnBtn, !canContinue && styles.returnBtnDisabled]}
+                      disabled={!canContinue}
+                      onPress={startGame}
+                    >
+                      <Text style={styles.returnBtnText}>
+                        {canContinue ? 'Chơi Tiếp' : 'Chờ Thêm Người'}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <View style={styles.waitingHostPill}>
+                      <Text style={styles.waitingHostText}>Chờ chủ phòng...</Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            </ScrollView>
           </View>
         </Modal>
       </SafeAreaView>
@@ -194,8 +221,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.78)',
     justifyContent: 'center',
+    padding: 16,
+  },
+  modalScrollWrap: {
+    flexGrow: 1,
+    justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
   },
   modalCard: {
     width: '100%',
@@ -262,15 +293,52 @@ const styles = StyleSheet.create({
   coinsLose: {
     color: '#f87171',
   },
-  returnBtn: {
-    backgroundColor: '#ffd700',
+  modalBtnRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  secondaryBtn: {
+    flex: 1,
+    backgroundColor: '#2a3347',
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryBtnText: {
+    color: '#e2e8f0',
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  returnBtn: {
+    flex: 1.5,
+    backgroundColor: '#10b981',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  returnBtnDisabled: {
+    backgroundColor: '#334155',
   },
   returnBtnText: {
-    color: '#0a0e17',
+    color: '#fff',
     fontWeight: '900',
     fontSize: 14,
+  },
+  waitingHostPill: {
+    flex: 1.5,
+    backgroundColor: '#0f1420',
+    borderWidth: 1,
+    borderColor: '#334155',
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  waitingHostText: {
+    color: '#fbbf24',
+    fontWeight: '700',
+    fontSize: 13,
   },
 });

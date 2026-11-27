@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { GameState, Player, Rank } from '../../shared/types';
+import { useResponsiveLayout } from '../utils/responsive';
 import { formatShortCoins, OpponentHand } from './OpponentHand';
 import { PlayerHand } from './PlayerHand';
 import { PlayingCard } from './PlayingCard';
@@ -37,6 +38,7 @@ export const GameTable: React.FC<GameTableProps> = ({
   onPlayCards,
   onPass,
 }) => {
+  const { scale, cardScale, isCompactHeight } = useResponsiveLayout();
   const players = gameState.players;
   const myIndex = players.findIndex((p) => p.id === myPlayerId);
   const currentTurnPlayer = players[gameState.currentPlayerIndex];
@@ -132,7 +134,7 @@ export const GameTable: React.FC<GameTableProps> = ({
   return (
     <View style={styles.table}>
       {/* Top opponent */}
-      <View style={styles.topRow}>
+      <View style={[styles.topRow, { minHeight: Math.round(64 * scale) }]}>
         {topPlayer ? (
           <OpponentHand
             player={topPlayer}
@@ -145,8 +147,8 @@ export const GameTable: React.FC<GameTableProps> = ({
       </View>
 
       {/* Middle row: Left opponent, Center play pile, Right opponent */}
-      <View style={styles.middleRow}>
-        <View style={styles.sideSlot}>
+      <View style={[styles.middleRow, { paddingHorizontal: Math.round(12 * scale) }]}>
+        <View style={[styles.sideSlot, { width: Math.round(96 * scale) }]}>
           {leftPlayer && (
             <OpponentHand
               player={leftPlayer}
@@ -177,9 +179,9 @@ export const GameTable: React.FC<GameTableProps> = ({
                 {gameState.lastCombo.cards.map((card, i) => (
                   <View
                     key={`cur-${card.rank}-${card.suit}-${i}`}
-                    style={i > 0 ? styles.centerOverlap : undefined}
+                    style={i > 0 ? { marginLeft: -Math.round(18 * cardScale) } : undefined}
                   >
-                    <PlayingCard card={card} size="medium" />
+                    <PlayingCard card={card} size="medium" scale={cardScale} />
                   </View>
                 ))}
               </Animated.View>
@@ -197,7 +199,7 @@ export const GameTable: React.FC<GameTableProps> = ({
           </View>
         </View>
 
-        <View style={styles.sideSlot}>
+        <View style={[styles.sideSlot, { width: Math.round(96 * scale) }]}>
           {rightPlayer && (
             <OpponentHand
               player={rightPlayer}
@@ -211,13 +213,20 @@ export const GameTable: React.FC<GameTableProps> = ({
       </View>
 
       {/* Symmetric Action Row above Hand + Sort button on right */}
-      <View style={styles.actionRowWrap}>
+      <View style={[styles.actionRowWrap, { gap: Math.round(16 * scale) }]}>
         <TouchableOpacity
-          style={[styles.actionBtn, styles.passBtn, !canPass && styles.btnMuted]}
+          style={[
+            styles.actionBtn,
+            { minWidth: Math.round(112 * scale), paddingVertical: isCompactHeight ? 6 : 8 },
+            styles.passBtn,
+            !canPass && styles.btnMuted,
+          ]}
           disabled={!canPass}
           onPress={onPass}
         >
-          <Text style={styles.actionBtnText}>Bỏ lượt</Text>
+          <Text style={[styles.actionBtnText, { fontSize: Math.round(14 * Math.min(scale, 1.1)) }]}>
+            Bỏ lượt
+          </Text>
         </TouchableOpacity>
 
         {isMyTurn ? (
@@ -233,6 +242,7 @@ export const GameTable: React.FC<GameTableProps> = ({
         <TouchableOpacity
           style={[
             styles.actionBtn,
+            { minWidth: Math.round(112 * scale), paddingVertical: isCompactHeight ? 6 : 8 },
             canOutOfTurnFourPairCut
               ? styles.cutBtn
               : canPlay
@@ -242,7 +252,7 @@ export const GameTable: React.FC<GameTableProps> = ({
           disabled={!canPlay}
           onPress={onPlayCards}
         >
-          <Text style={styles.actionBtnText}>
+          <Text style={[styles.actionBtnText, { fontSize: Math.round(14 * Math.min(scale, 1.1)) }]}>
             {canOutOfTurnFourPairCut ? 'Chặt 4 đôi thông' : 'Đánh'}
           </Text>
         </TouchableOpacity>

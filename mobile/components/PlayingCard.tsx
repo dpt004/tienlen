@@ -15,6 +15,7 @@ interface PlayingCardProps {
   isDimmed?: boolean;
   isFaceDown?: boolean;
   size?: 'small' | 'medium' | 'large';
+  scale?: number;
   onPress?: () => void;
 }
 
@@ -33,9 +34,17 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   isDimmed = false,
   isFaceDown = false,
   size = 'medium',
+  scale = 1,
   onPress,
 }) => {
-  const dim = SIZES[size];
+  const baseDim = SIZES[size];
+  const dim = {
+    width: Math.round(baseDim.width * scale),
+    height: Math.round(baseDim.height * scale),
+    rankFont: Math.max(9, Math.round(baseDim.rankFont * scale)),
+    centerFont: Math.max(14, Math.round(baseDim.centerFont * scale)),
+    cornerGap: baseDim.cornerGap,
+  };
   const liftAnim = useRef(new Animated.Value(isSelected ? 1 : 0)).current;
 
   useEffect(() => {

@@ -134,12 +134,12 @@ async function finalizeGame(io: Server, room: Room, game: TienLenGame): Promise<
     bonusNote: finalState.bonusNote,
   });
 
-  // Reset room to waiting state for next round
+  // Reset room for next round (keep all remaining players ready so host can deal immediately)
   room.gameState = null;
   room.players.forEach((p) => {
     p.hand = [];
     p.cardCount = 0;
-    p.isReady = p.id === room.hostId;
+    p.isReady = true;
   });
 
   games.delete(room.id);
