@@ -69,9 +69,14 @@ export default function GameScreen() {
   return (
     <LinearGradient colors={['#241354', '#1a0e40', '#10072b']} style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        {/* Top-left exit + bet pill */}
-        <View style={styles.topLeftOverlay}>
-          <TouchableOpacity style={styles.homeCircleBtn} onPress={handleLeaveGame}>
+        {/* Top-left exit + bet pill (offset below top screen edge/dead zone) */}
+        <View style={styles.topLeftOverlay} pointerEvents="box-none">
+          <TouchableOpacity
+            style={styles.homeCircleBtn}
+            onPress={handleLeaveGame}
+            hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+            activeOpacity={0.75}
+          >
             <Text style={styles.homeCircleText}>⌂</Text>
           </TouchableOpacity>
           <View style={styles.betPill}>
@@ -194,26 +199,31 @@ const styles = StyleSheet.create({
   },
   topLeftOverlay: {
     position: 'absolute',
-    top: 8,
-    left: 12,
+    top: 22,
+    left: 18,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    zIndex: 20,
+    zIndex: 50,
+    elevation: 20,
   },
   homeCircleBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(26, 15, 62, 0.92)',
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(26, 15, 62, 0.94)',
     borderWidth: 1.5,
     borderColor: '#fbbf24',
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.45,
+    shadowRadius: 5,
+    elevation: 10,
   },
   homeCircleText: {
     color: '#fef08a',
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '900',
     marginTop: -2,
   },

@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { ClientEvent, Player, Room, ServerEvent } from '../../../shared/types';
 import { getUserById } from '../config/database';
 import { AuthPayload } from '../middleware/auth';
+import { handlePlayerLeaveActiveGame } from './gameHandler';
 
 export const rooms = new Map<string, Room>();
 const playerRoomMap = new Map<string, string>();
@@ -48,7 +49,7 @@ export function sanitizeRoom(room: Room): Room {
 
 export function getPublicRooms(): Room[] {
   return Array.from(rooms.values())
-    .filter((r) => !r.isPrivate && (!r.gameState || r.gameState.phase !== 'playing'))
+    .filter((r) => !r.isPrivate && r.players.length < r.maxPlayers)
     .map(sanitizeRoom);
 }
 
@@ -72,6 +73,7 @@ export function handleLeaveRoom(io: Server, socket: Socket, userId: string): voi
   socket.emit(ServerEvent.RoomLeft, { roomId: room.id });
 
   if (room.players.length === 0) {
+    void handlePlayerLeaveActiveGame(io, room, userId);
     rooms.delete(room.id);
   } else {
     if (room.hostId === userId) {
@@ -79,6 +81,7 @@ export function handleLeaveRoom(io: Server, socket: Socket, userId: string): voi
       room.players[0].isReady = true;
     }
     io.to(room.id).emit(ServerEvent.RoomUpdated, sanitizeRoom(room));
+    void handlePlayerLeaveActiveGame(io, room, userId);
   }
 
   io.emit(ServerEvent.RoomList, getPublicRooms());
@@ -185,11 +188,6 @@ export function registerRoomHandlers(io: Server, socket: Socket): void {
 
       if (playerRoomMap.has(user.userId)) {
         handleLeaveRoom(io, socket, user.userId);
-      }
-
-      if (targetRoom.gameState && targetRoom.gameState.phase === 'playing') {
-        socket.emit(ServerEvent.Error, { message: 'Phòng đang trong ván đấu' });
-        return;
       }
 
       if (targetRoom.players.length >= targetRoom.maxPlayers) {

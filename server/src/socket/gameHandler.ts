@@ -119,7 +119,7 @@ async function finalizeGame(io: Server, room: Room, game: TienLenGame): Promise<
 
   await addGameHistory(
     room.code,
-    room.players.map((p) => ({ id: p.id, username: p.username })),
+    finalState.players.map((p) => ({ id: p.id, username: p.username })),
     finalState.results,
     room.betAmount
   );
@@ -145,6 +145,33 @@ async function finalizeGame(io: Server, room: Room, game: TienLenGame): Promise<
   games.delete(room.id);
   io.to(room.id).emit(ServerEvent.RoomUpdated, sanitizeRoom(room));
   io.emit(ServerEvent.RoomList, getPublicRooms());
+}
+
+export async function handlePlayerLeaveActiveGame(
+  io: Server,
+  room: Room,
+  userId: string
+): Promise<void> {
+  const game = games.get(room.id);
+  if (!game) return;
+
+  if (room.players.length === 0) {
+    clearTurnTimer(room.id);
+    games.delete(room.id);
+    room.gameState = null;
+    return;
+  }
+
+  const { changed, state } = game.forfeitPlayer(userId);
+  if (!changed) return;
+
+  room.gameState = state;
+  if (state.phase === 'finished') {
+    await finalizeGame(io, room, game);
+  } else {
+    await emitPersonalizedGameState(io, room, game, ServerEvent.GameStateUpdate);
+    startTurnTimer(io, room, game);
+  }
 }
 
 export function registerGameHandlers(io: Server, socket: Socket): void {

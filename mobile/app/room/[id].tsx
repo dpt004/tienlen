@@ -45,6 +45,7 @@ export default function WaitingRoomScreen() {
 
   const isHost = currentRoom.hostId === user?.id;
   const me = currentRoom.players.find((p) => p.id === user?.id);
+  const isGameInProgress = currentRoom.gameState?.phase === 'playing';
   const allReady =
     currentRoom.players.length >= 2 &&
     currentRoom.players.filter((p) => p.id !== currentRoom.hostId).every((p) => p.isReady);
@@ -95,7 +96,13 @@ export default function WaitingRoomScreen() {
               </TouchableOpacity>
             </View>
 
-            {isHost ? (
+            {isGameInProgress ? (
+              <View style={styles.inProgressNotice}>
+                <Text style={styles.inProgressText}>
+                  Ván đấu đang diễn ra — Chờ hết ván để chơi ván tiếp theo
+                </Text>
+              </View>
+            ) : isHost ? (
               <TouchableOpacity
                 style={[styles.primaryBtn, !allReady && styles.primaryBtnDisabled]}
                 disabled={!allReady}
@@ -407,6 +414,21 @@ const styles = StyleSheet.create({
   },
   primaryBtnDisabled: {
     backgroundColor: '#334155',
+  },
+  inProgressNotice: {
+    backgroundColor: 'rgba(180, 83, 9, 0.25)',
+    borderWidth: 1.5,
+    borderColor: '#fbbf24',
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+  },
+  inProgressText: {
+    color: '#fde047',
+    fontWeight: '800',
+    fontSize: 13,
+    textAlign: 'center',
   },
   unreadyBtn: {
     backgroundColor: '#475569',

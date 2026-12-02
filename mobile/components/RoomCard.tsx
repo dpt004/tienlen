@@ -9,6 +9,7 @@ interface RoomCardProps {
 
 export const RoomCard: React.FC<RoomCardProps> = ({ room, onJoin }) => {
   const isFull = room.players.length >= room.maxPlayers;
+  const isPlaying = room.gameState?.phase === 'playing';
 
   return (
     <View style={styles.card}>
@@ -20,6 +21,11 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, onJoin }) => {
               {room.players.length}/{room.maxPlayers} người
             </Text>
           </View>
+          {isPlaying && (
+            <View style={styles.playingBadge}>
+              <Text style={styles.playingText}>Đang chơi</Text>
+            </View>
+          )}
         </View>
         <Text style={styles.host} numberOfLines={1}>
           Chủ phòng: {room.players[0]?.username || '---'}
@@ -74,6 +80,19 @@ const styles = StyleSheet.create({
     color: '#a7f3d0',
     fontSize: 12,
     fontWeight: '700',
+  },
+  playingBadge: {
+    backgroundColor: 'rgba(180, 83, 9, 0.35)',
+    borderWidth: 1,
+    borderColor: '#fbbf24',
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+    borderRadius: 8,
+  },
+  playingText: {
+    color: '#fde047',
+    fontSize: 11,
+    fontWeight: '800',
   },
   host: {
     color: '#9fb3c8',

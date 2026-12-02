@@ -27,6 +27,7 @@ export class TienLenGame {
   private betPerCard: number;
   private finishedPlayers: string[] = [];
   private passedPlayers: Set<string> = new Set();
+  private leftPlayers: Set<string> = new Set();
   private isVeryFirstGameOfRoom: boolean;
   private previousWinnerId?: string;
   private bonusMultiplier: number = 1;
@@ -86,6 +87,7 @@ export class TienLenGame {
 
     this.finishedPlayers = [];
     this.passedPlayers.clear();
+    this.leftPlayers.clear();
     this.bonusMultiplier = 1;
     this.bonusReason = undefined;
     this.cutChainPenalty = 0;
@@ -304,7 +306,9 @@ export class TienLenGame {
   }
 
   private advanceTurn(): void {
-    const activePlayers = this.state.players.filter((p) => p.hand.length > 0);
+    const activePlayers = this.state.players.filter(
+      (p) => p.hand.length > 0 && !this.leftPlayers.has(p.id)
+    );
     if (activePlayers.length <= 1) {
       this.checkGameEnd();
       return;
@@ -332,7 +336,11 @@ export class TienLenGame {
     for (let step = 1; step <= total; step++) {
       const nextIdx = (this.state.currentPlayerIndex + step) % total;
       const candidate = this.state.players[nextIdx];
-      if (candidate.hand.length > 0 && !this.passedPlayers.has(candidate.id)) {
+      if (
+        candidate.hand.length > 0 &&
+        !this.leftPlayers.has(candidate.id) &&
+        !this.passedPlayers.has(candidate.id)
+      ) {
         if (candidate.id === this.state.lastPlayerId) {
           this.settlePendingCut();
           this.state.lastCombo = null;
@@ -350,11 +358,53 @@ export class TienLenGame {
     this.passedPlayers.clear();
     for (let step = 1; step <= total; step++) {
       const nextIdx = (this.state.currentPlayerIndex + step) % total;
-      if (this.state.players[nextIdx].hand.length > 0) {
+      const candidate = this.state.players[nextIdx];
+      if (candidate.hand.length > 0 && !this.leftPlayers.has(candidate.id)) {
         this.state.currentPlayerIndex = nextIdx;
         return;
       }
     }
+  }
+
+  forfeitPlayer(playerId: string): { changed: boolean; state: GameState } {
+    if (this.state.phase !== 'playing') {
+      return { changed: false, state: this.getState() };
+    }
+
+    const player = this.state.players.find((p) => p.id === playerId);
+    if (!player || player.hand.length === 0 || this.leftPlayers.has(playerId)) {
+      return { changed: false, state: this.getState() };
+    }
+
+    this.leftPlayers.add(playerId);
+    this.passedPlayers.add(playerId);
+
+    const remainingActive = this.state.players.filter(
+      (p) => p.hand.length > 0 && !this.leftPlayers.has(p.id)
+    );
+
+    if (remainingActive.length <= 1) {
+      if (remainingActive.length === 1) {
+        const winner = remainingActive[0];
+        if (!this.finishedPlayers.includes(winner.id)) {
+          this.finishedPlayers.push(winner.id);
+        }
+        this.state.winner = this.finishedPlayers[0] || winner.id;
+        this.bonusReason = `${player.username} đã thoát bàn`;
+        this.state.bonusNote = this.bonusReason;
+      }
+      this.settlePendingCut();
+      this.state.phase = 'finished';
+      this.state.results = this.calculateResults(false);
+      return { changed: true, state: this.getState() };
+    }
+
+    const currentPlayer = this.state.players[this.state.currentPlayerIndex];
+    if (currentPlayer?.id === playerId) {
+      this.advanceTurn();
+    }
+
+    return { changed: true, state: this.getState() };
   }
 
   private checkGameEnd(): void {
